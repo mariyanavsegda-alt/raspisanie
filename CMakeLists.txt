@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(CURL REQUIRED)
 find_package(nlohmann_json REQUIRED)
 
+find_package(PostgreSQL)
+
 add_library(schedule_logger STATIC
   Logging/logger.cpp
 )
@@ -14,9 +16,32 @@ target_include_directories(schedule_logger PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_library(schedule_logic STATIC
   schedule_logic.cpp
+  Schedule/schedule_json_parser.cpp
+  Schedule/json_schedule_repository.cpp
+  Schedule/schedule_service.cpp
 )
 target_include_directories(schedule_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(schedule_logic PUBLIC nlohmann_json::nlohmann_json schedule_logger)
+
+if(PostgreSQL_FOUND)
+    message(STATUS "PostgreSQL found, enabling PostgresScheduleRepository")
+    target_sources(schedule_logic PRIVATE Schedule/postgres_schedule_repository.cpp)
+    target_link_libraries(schedule_logic PUBLIC PostgreSQL::PostgreSQL)
+    target_compile_definitions(schedule_logic PUBLIC SCHEDULE_WITH_POSTGRES)
+else()
+    message(WARNING "PostgreSQL not found. PostgresScheduleRepository will be disabled.")
+endif()
+
+add_executable(schedule_test Schedule/schedule_test.cpp)
+target_link_libraries(schedule_test
+  PRIVATE
+    schedule_logic
+    schedule_logger
+    GTest::gtest
+    GTest::gtest_main
+)
+include(GoogleTest)
+gtest_discover_tests(schedule_test)
 
 add_executable(schedule_bot
   main.cpp
@@ -67,5 +92,5 @@ target_link_libraries(schedule_notifier PUBLIC schedule_logic schedule_logger nl
 add_executable(notifier_test notifier_test.cpp)
 target_link_libraries(notifier_test PRIVATE schedule_notifier GTest::gtest GTest::gtest_main)
 gtest_discover_tests(notifier_test)
-# Тесты логирования на Catch2 (см. Logging/CMakeLists.txt).
+
 add_subdirectory(Logging)
