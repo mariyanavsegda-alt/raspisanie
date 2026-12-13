@@ -1,4 +1,4 @@
-#include <catch2/catch_test_macros.hpp>
+#include <gtest/gtest.h>
 #include "Schedule/schedule_json_parser.h"
 #include "Schedule/json_schedule_repository.h"
 #include <fstream>
@@ -31,49 +31,48 @@ void CreateTempJson(const std::string& path, const std::string& content) {
   out << content;
 }
 
-}  // namespace
-
-TEST_CASE("ParseScheduleJson parses valid JSON", "[schedule][parser]") {
+TEST(ScheduleParserTest, ParsesValidJson) {
   CreateTempJson("test_valid.json", kValidJson);
   auto db = ParseScheduleJson("test_valid.json");
   
-  REQUIRE(db.has_value());
-  REQUIRE(db->programs.size() == 1);
-  CHECK(db->programs[0].name == "ИСТ");
-  REQUIRE(db->programs[0].groups.size() == 1);
-  CHECK(db->programs[0].groups[0].days["Понедельник"].size() == 3);
+  ASSERT_TRUE(db.has_value());
+  ASSERT_EQ(db->programs.size(), 1);
+  EXPECT_EQ(db->programs[0].name, "ИСТ");
+  ASSERT_EQ(db->programs[0].groups.size(), 1);
+  EXPECT_EQ(db->programs[0].groups[0].days["Понедельник"].size(), 3);
   
   std::remove("test_valid.json");
 }
 
-TEST_CASE("ParseScheduleJson handles missing file", "[schedule][parser]") {
+TEST(ScheduleParserTest, HandlesMissingFile) {
   auto db = ParseScheduleJson("no_such_file.json");
-  CHECK_FALSE(db.has_value());
+  EXPECT_FALSE(db.has_value());
 }
 
-TEST_CASE("ParseScheduleJson handles corrupted JSON", "[schedule][parser]") {
+TEST(ScheduleParserTest, HandlesCorruptedJson) {
   CreateTempJson("test_broken.json", "{ broken json }");
   auto db = ParseScheduleJson("test_broken.json");
-  CHECK_FALSE(db.has_value());
+  EXPECT_FALSE(db.has_value());
   std::remove("test_broken.json");
 }
 
-TEST_CASE("JsonScheduleRepository filters by week parity", "[schedule][repo]") {
+TEST(JsonScheduleRepositoryTest, FiltersByWeekParity) {
   CreateTempJson("test_repo.json", kValidJson);
   JsonScheduleRepository repo("test_repo.json");
-  REQUIRE(repo.Load());
+  ASSERT_TRUE(repo.Load());
 
   auto odd_lessons = repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", WeekParity::kOdd);
-  REQUIRE(odd_lessons.size() == 2);
-  CHECK(odd_lessons[0].text == "Математика");
-  CHECK(odd_lessons[1].text == "Физкультура");
+  ASSERT_EQ(odd_lessons.size(), 2);
+  EXPECT_EQ(odd_lessons[0].text, "Математика");
+  EXPECT_EQ(odd_lessons[1].text, "Физкультура");
 
   auto even_lessons = repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", WeekParity::kEven);
-  REQUIRE(even_lessons.size() == 2);
-  CHECK(even_lessons[0].text == "Физика");
-  CHECK(even_lessons[1].text == "Физкультура");
+  ASSERT_EQ(even_lessons.size(), 2);
+  EXPECT_EQ(even_lessons[0].text, "Физика");
+  EXPECT_EQ(even_lessons[1].text, "Физкультура");
 
   std::remove("test_repo.json");
 }
 
+}  // namespace
 }  // namespace schedule_bot
