@@ -6,10 +6,10 @@
 namespace schedule_bot {
 namespace {
 
-WeekParity ParseWeek(const std::string& w) {
-  if (w == "odd") return WeekParity::kOdd;
-  if (w == "even") return WeekParity::kEven;
-  return WeekParity::kBoth;
+LessonWeek ParseWeek(const std::string& w) {
+  if (w == "odd") return LessonWeek::kOdd;
+  if (w == "even") return LessonWeek::kEven;
+  return LessonWeek::kBoth;
 }
 
 }  // namespace
@@ -25,7 +25,8 @@ std::optional<ScheduleDb> ParseScheduleJson(const std::string& file_path) {
   try {
     file >> j;
   } catch (const std::exception& e) {
-    LogError("storage", "invalid or corrupted schedule json: " + std::string(e.what()));
+    LogError("storage",
+             "invalid or corrupted schedule json: " + std::string(e.what()));
     return std::nullopt;
   }
 
@@ -44,7 +45,8 @@ std::optional<ScheduleDb> ParseScheduleJson(const std::string& file_path) {
           Group grp;
           grp.name = g_json.value("name", "Unknown");
           if (g_json.contains("days") && g_json["days"].is_object()) {
-            for (auto it = g_json["days"].begin(); it != g_json["days"].end(); ++it) {
+            for (auto it = g_json["days"].begin();
+                 it != g_json["days"].end(); ++it) {
               std::vector<Lesson> lessons;
               for (const auto& l_json : it.value()) {
                 Lesson l;
@@ -64,10 +66,12 @@ std::optional<ScheduleDb> ParseScheduleJson(const std::string& file_path) {
       db.programs.push_back(std::move(prog));
     }
   } catch (const std::exception& e) {
-    LogError("storage", "error parsing schedule json structure: " + std::string(e.what()));
+    LogError("storage",
+             "error parsing schedule json structure: " + std::string(e.what()));
     return std::nullopt;
   }
 
   return db;
 }
+
 }  // namespace schedule_bot
