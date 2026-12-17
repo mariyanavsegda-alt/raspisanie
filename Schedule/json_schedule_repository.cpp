@@ -1,6 +1,5 @@
 #include "Schedule/json_schedule_repository.h"
 #include "Schedule/schedule_json_parser.h"
-#include <algorithm>
 
 namespace schedule_bot {
 
@@ -21,7 +20,8 @@ std::vector<std::string> JsonScheduleRepository::GetPrograms() const {
   return res;
 }
 
-std::vector<std::string> JsonScheduleRepository::GetGroups(const std::string& program) const {
+std::vector<std::string> JsonScheduleRepository::GetGroups(
+    const std::string& program) const {
   std::vector<std::string> res;
   for (const auto& p : db_.programs) {
     if (p.name == program) {
@@ -33,7 +33,7 @@ std::vector<std::string> JsonScheduleRepository::GetGroups(const std::string& pr
 }
 
 std::vector<Lesson> JsonScheduleRepository::GetDaySchedule(
-    const std::string& group, const std::string& day, WeekParity parity) const {
+    const std::string& group, const std::string& day, LessonWeek week) const {
   std::vector<Lesson> result;
   for (const auto& p : db_.programs) {
     for (const auto& g : p.groups) {
@@ -41,7 +41,7 @@ std::vector<Lesson> JsonScheduleRepository::GetDaySchedule(
         auto it = g.days.find(day);
         if (it != g.days.end()) {
           for (const auto& l : it->second) {
-            if (l.week == WeekParity::kBoth || l.week == parity) {
+            if (l.week == LessonWeek::kBoth || l.week == week) {
               result.push_back(l);
             }
           }
