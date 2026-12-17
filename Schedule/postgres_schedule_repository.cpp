@@ -6,17 +6,18 @@
 namespace schedule_bot {
 namespace {
 
-WeekParity ParseWeekStr(const char* w) {
-  if (!w) return WeekParity::kBoth;
+LessonWeek ParseWeekStr(const char* w) {
+  if (!w) return LessonWeek::kBoth;
   std::string s(w);
-  if (s == "odd") return WeekParity::kOdd;
-  if (s == "even") return WeekParity::kEven;
-  return WeekParity::kBoth;
+  if (s == "odd") return LessonWeek::kOdd;
+  if (s == "even") return LessonWeek::kEven;
+  return LessonWeek::kBoth;
 }
 
-} 
+}  // namespace
 
-PostgresScheduleRepository::PostgresScheduleRepository(const std::string& conninfo)
+PostgresScheduleRepository::PostgresScheduleRepository(
+    const std::string& conninfo)
     : conninfo_(conninfo) {}
 
 PostgresScheduleRepository::~PostgresScheduleRepository() = default;
@@ -24,7 +25,9 @@ PostgresScheduleRepository::~PostgresScheduleRepository() = default;
 bool PostgresScheduleRepository::Load() {
   PGconn* conn = PQconnectdb(conninfo_.c_str());
   if (PQstatus(conn) != CONNECTION_OK) {
-    LogError("storage", "PostgreSQL connection failed: " + std::string(PQerrorMessage(conn)));
+    LogError("storage",
+             "PostgreSQL connection failed: " +
+                 std::string(PQerrorMessage(conn)));
     PQfinish(conn);
     return false;
   }
@@ -39,7 +42,8 @@ bool PostgresScheduleRepository::Load() {
 
   PGresult* res = PQexec(conn, query);
   if (PQresultStatus(res) != PGRES_TUPLES_OK) {
-    LogError("storage", "PostgreSQL query failed: " + std::string(PQerrorMessage(conn)));
+    LogError("storage",
+             "PostgreSQL query failed: " + std::string(PQerrorMessage(conn)));
     PQclear(res);
     PQfinish(conn);
     return false;
@@ -71,7 +75,6 @@ bool PostgresScheduleRepository::Load() {
       l.time = PQgetvalue(res, i, 5);
       l.week = ParseWeekStr(PQgetvalue(res, i, 6));
       l.text = PQgetvalue(res, i, 7);
-      
       current_g->days[day].push_back(std::move(l));
     }
   }
@@ -88,7 +91,8 @@ std::vector<std::string> PostgresScheduleRepository::GetPrograms() const {
   return res;
 }
 
-std::vector<std::string> PostgresScheduleRepository::GetGroups(const std::string& program) const {
+std::vector<std::string> PostgresScheduleRepository::GetGroups(
+    const std::string& program) const {
   std::vector<std::string> res;
   for (const auto& p : db_.programs) {
     if (p.name == program) {
@@ -100,7 +104,7 @@ std::vector<std::string> PostgresScheduleRepository::GetGroups(const std::string
 }
 
 std::vector<Lesson> PostgresScheduleRepository::GetDaySchedule(
-    const std::string& group, const std::string& day, WeekParity parity) const {
+    const std::string& group, const std::string& day, LessonWeek week) const {
   std::vector<Lesson> result;
   for (const auto& p : db_.programs) {
     for (const auto& g : p.groups) {
@@ -108,7 +112,7 @@ std::vector<Lesson> PostgresScheduleRepository::GetDaySchedule(
         auto it = g.days.find(day);
         if (it != g.days.end()) {
           for (const auto& l : it->second) {
-            if (l.week == WeekParity::kBoth || l.week == parity) {
+            if (l.week == LessonWeek::kBoth || l.week == week) {
               result.push_back(l);
             }
           }
@@ -124,4 +128,4 @@ std::string PostgresScheduleRepository::GetLastUpdated() const {
   return last_updated_;
 }
 
-}  
+}  // namespace schedule_bot
