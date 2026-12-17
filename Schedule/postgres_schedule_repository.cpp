@@ -124,4 +124,4 @@ std::string PostgresScheduleRepository::GetLastUpdated() const {
   return last_updated_;
 }
 
-}  // namespace schedule_bot
+}  
