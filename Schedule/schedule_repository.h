@@ -13,10 +13,11 @@ class IScheduleRepository {
 
   virtual bool Load() = 0;
   virtual std::vector<std::string> GetPrograms() const = 0;
-  virtual std::vector<std::string> GetGroups(const std::string& program) const = 0;
-  virtual std::vector<Lesson> GetDaySchedule(const std::string& group, 
-                                             const std::string& day, 
-                                             WeekParity parity) const = 0;
+  virtual std::vector<std::string> GetGroups(
+      const std::string& program) const = 0;
+  virtual std::vector<Lesson> GetDaySchedule(const std::string& group,
+                                             const std::string& day,
+                                             LessonWeek week) const = 0;
   virtual std::string GetLastUpdated() const = 0;
 };
 
