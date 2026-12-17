@@ -14,7 +14,7 @@ WeekParity ParseWeekStr(const char* w) {
   return WeekParity::kBoth;
 }
 
-}  // namespace
+} 
 
 PostgresScheduleRepository::PostgresScheduleRepository(const std::string& conninfo)
     : conninfo_(conninfo) {}
