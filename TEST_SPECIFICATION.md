@@ -129,9 +129,7 @@ LOG_SYSLOG does not break file logging. Переменная LOG_SYSLOG=1. Ож�
 вручную. Запуск: `LOG_SYSLOG=1 ./build/schedule_bot` без BOT_TOKEN. Затем
 `journalctl -t schedule_bot -n 5` или `tail /var/log/syslog`. Ожидается: две
 записи, `main: bot starting` с приоритетом info и `main: BOT_TOKEN is not set`
-с приоритетом err. Эта проверка выполнена 8 декабря 2026 на Linux с
-подставным сокетом `/dev/log`: пришли приоритеты 14 (user.info) и 11
-(user.err), текст без токена.
+с приоритетом err.
 
 ## Ограничитель запросов
 

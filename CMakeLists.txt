@@ -69,3 +69,12 @@ target_link_libraries(notifier_test PRIVATE schedule_notifier GTest::gtest GTest
 gtest_discover_tests(notifier_test)
 # Тесты логирования на Catch2 (см. Logging/CMakeLists.txt).
 add_subdirectory(Logging)
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME converter_pytest
+           COMMAND ${Python3_EXECUTABLE} -m pytest -q test_convert_schedule.py
+           WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+else()
+  message(WARNING "Python3 not found: converter tests are skipped")
+endif()
