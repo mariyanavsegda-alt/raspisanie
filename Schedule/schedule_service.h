@@ -14,9 +14,8 @@ class ScheduleService {
 
   std::vector<std::string> GetPrograms() const;
   std::vector<std::string> GetGroups(const std::string& program) const;
-  std::vector<Lesson> GetDay(const std::string& group, 
-                             const std::string& day, 
-                             WeekParity parity) const;
+  std::vector<Lesson> GetDay(const std::string& group, const std::string& day,
+                             LessonWeek week) const;
   std::string GetDataSourceInfo() const;
 
  private:
