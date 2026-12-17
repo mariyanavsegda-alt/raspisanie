@@ -13,24 +13,29 @@ ScheduleService::ScheduleService(std::unique_ptr<IScheduleRepository> primary,
   } else if (fallback && fallback->Load()) {
     active_repo_ = std::move(fallback);
     source_info_ = "Fallback: " + active_repo_->GetLastUpdated();
-    LogWarning("storage", "Primary source failed, using fallback (ФТ-5.1)");
+    LogWarning("storage",
+               "Primary source failed, using fallback (ФТ-5.1)");
   } else {
     LogError("storage", "Failed to load schedule from any source");
   }
 }
 
 std::vector<std::string> ScheduleService::GetPrograms() const {
-  return active_repo_ ? active_repo_->GetPrograms() : std::vector<std::string>{};
+  return active_repo_ ? active_repo_->GetPrograms()
+                      : std::vector<std::string>{};
 }
 
-std::vector<std::string> ScheduleService::GetGroups(const std::string& program) const {
-  return active_repo_ ? active_repo_->GetGroups(program) : std::vector<std::string>{};
+std::vector<std::string> ScheduleService::GetGroups(
+    const std::string& program) const {
+  return active_repo_ ? active_repo_->GetGroups(program)
+                      : std::vector<std::string>{};
 }
 
-std::vector<Lesson> ScheduleService::GetDay(const std::string& group, 
-                                            const std::string& day, 
-                                            WeekParity parity) const {
-  return active_repo_ ? active_repo_->GetDaySchedule(group, day, parity) : std::vector<Lesson>{};
+std::vector<Lesson> ScheduleService::GetDay(const std::string& group,
+                                            const std::string& day,
+                                            LessonWeek week) const {
+  return active_repo_ ? active_repo_->GetDaySchedule(group, day, week)
+                      : std::vector<Lesson>{};
 }
 
 std::string ScheduleService::GetDataSourceInfo() const {
