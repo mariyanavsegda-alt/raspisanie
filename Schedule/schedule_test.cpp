@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
-#include "Schedule/schedule_json_parser.h"
-#include "Schedule/json_schedule_repository.h"
+#include <cstdio>
 #include <fstream>
+#include "Schedule/json_schedule_repository.h"
+#include "Schedule/schedule_json_parser.h"
 
 namespace schedule_bot {
 namespace {
@@ -34,13 +35,11 @@ void CreateTempJson(const std::string& path, const std::string& content) {
 TEST(ScheduleParserTest, ParsesValidJson) {
   CreateTempJson("test_valid.json", kValidJson);
   auto db = ParseScheduleJson("test_valid.json");
-  
   ASSERT_TRUE(db.has_value());
-  ASSERT_EQ(db->programs.size(), 1);
+  ASSERT_EQ(db->programs.size(), 1U);
   EXPECT_EQ(db->programs[0].name, "ИСТ");
-  ASSERT_EQ(db->programs[0].groups.size(), 1);
-  EXPECT_EQ(db->programs[0].groups[0].days["Понедельник"].size(), 3);
-  
+  ASSERT_EQ(db->programs[0].groups.size(), 1U);
+  EXPECT_EQ(db->programs[0].groups[0].days["Понедельник"].size(), 3U);
   std::remove("test_valid.json");
 }
 
@@ -61,13 +60,15 @@ TEST(JsonScheduleRepositoryTest, FiltersByWeekParity) {
   JsonScheduleRepository repo("test_repo.json");
   ASSERT_TRUE(repo.Load());
 
-  auto odd_lessons = repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", WeekParity::kOdd);
-  ASSERT_EQ(odd_lessons.size(), 2);
+  auto odd_lessons =
+      repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", LessonWeek::kOdd);
+  ASSERT_EQ(odd_lessons.size(), 2U);
   EXPECT_EQ(odd_lessons[0].text, "Математика");
   EXPECT_EQ(odd_lessons[1].text, "Физкультура");
 
-  auto even_lessons = repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", WeekParity::kEven);
-  ASSERT_EQ(even_lessons.size(), 2);
+  auto even_lessons =
+      repo.GetDaySchedule("25 ИСТ-1-1", "Понедельник", LessonWeek::kEven);
+  ASSERT_EQ(even_lessons.size(), 2U);
   EXPECT_EQ(even_lessons[0].text, "Физика");
   EXPECT_EQ(even_lessons[1].text, "Физкультура");
 
