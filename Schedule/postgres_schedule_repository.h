@@ -12,10 +12,11 @@ class PostgresScheduleRepository : public IScheduleRepository {
 
   bool Load() override;
   std::vector<std::string> GetPrograms() const override;
-  std::vector<std::string> GetGroups(const std::string& program) const override;
-  std::vector<Lesson> GetDaySchedule(const std::string& group, 
-                                     const std::string& day, 
-                                     WeekParity parity) const override;
+  std::vector<std::string> GetGroups(
+      const std::string& program) const override;
+  std::vector<Lesson> GetDaySchedule(const std::string& group,
+                                     const std::string& day,
+                                     LessonWeek week) const override;
   std::string GetLastUpdated() const override;
 
  private:
