@@ -7,19 +7,20 @@
 
 namespace schedule_bot {
 
-enum class WeekParity { kBoth, kOdd, kEven };
+// Переименовано из WeekParity, чтобы не конфликтовать с enum из schedule_logic.h.
+enum class LessonWeek { kBoth, kOdd, kEven };
 
 struct Lesson {
   int pair = 0;
   int pair_end = 0;
   std::string time;
-  WeekParity week = WeekParity::kBoth;
+  LessonWeek week = LessonWeek::kBoth;
   std::string text;
 };
 
 struct Group {
   std::string name;
-  std::map<std::string, std::vector<Lesson>> days;  // "Понедельник" -> [занятия]
+  std::map<std::string, std::vector<Lesson>> days;
 };
 
 struct Program {
