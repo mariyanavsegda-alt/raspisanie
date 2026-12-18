@@ -27,7 +27,7 @@ struct Screen {
 
 inline constexpr std::size_t kMaxTelegramMessageBytes = 3900;
 
-extern const std::vector<std::string> kDays;
+extern const std::vector<std::string>& kDays;
 
 // Возвращает kOdd (1) или kEven (2) относительно опорного понедельника
 // ref_date.
@@ -57,6 +57,12 @@ Screen RenderCallback(const nlohmann::json& db,
                       const std::string& callback_data,
                       const CalendarDate& ref_date,
                       const CalendarDate& today_date);
+
+Screen RenderCallback(const nlohmann::json& db,
+                      const std::string& callback_data,
+                      const CalendarDate& ref_date,
+                      const CalendarDate& today_date,
+                      const std::string& telegram_id);
 
 }  // namespace schedule_bot
 
