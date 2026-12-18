@@ -103,6 +103,25 @@ def parse_sheet_xlrd(sheet) -> List[Dict[str, Any]]:
             if grp not in programs[prog]["groups"]:
                 programs[prog]["groups"][grp] = {"name": grp, "days": {}}
 
+    # Заголовок группы объединяет несколько столбцов; пары могут стоять в любом
+    # из них, поэтому все столбцы объединённой ячейки относим к этой группе.
+    for rlo, rhi, clo, chi in getattr(sheet, "merged_cells", []):
+        if rlo == group_row_idx and clo in group_cols:
+            for extra_col in range(clo + 1, chi):
+                group_cols.setdefault(extra_col, group_cols[clo])
+
+    # Общие занятия (лекции потока) записаны одной объединённой ячейкой на
+    # несколько групп: текст хранится только в её левом верхнем углу. Для
+    # остальных ячеек объединения запоминаем, откуда брать текст.
+    merged_origin = {}
+    for rlo, rhi, clo, chi in getattr(sheet, "merged_cells", []):
+        if rlo <= group_row_idx:
+            continue
+        for rr in range(rlo, rhi):
+            for cc in range(clo, chi):
+                if (rr, cc) != (rlo, clo):
+                    merged_origin[(rr, cc)] = (rlo, clo)
+
     current_day = None
     current_pair = 0
 
@@ -118,19 +137,34 @@ def parse_sheet_xlrd(sheet) -> List[Dict[str, Any]]:
                     break
 
         # Ищем номер пары
-        pair_val = row_values[1].lower() if len(row_values) > 1 else ""
+        pair_val = next(
+            (v.lower() for v in row_values[:4] if "пара" in v.lower()), "")
         if "пара" in pair_val:
             try:
                 current_pair = int(re.search(r'\d+', pair_val).group())
             except (AttributeError, ValueError):
                 pass
 
+        if "пара" in pair_val and current_pair == 1:
+            for look in range(1, 3):
+                if row_idx + look >= sheet.nrows:
+                    break
+                for col_idx in range(min(4, sheet.ncols)):
+                    val = clean_text(
+                        sheet.cell_value(row_idx + look, col_idx)
+                    ).lower().replace(" ", "")
+                    for day_key, day_name in DAYS_MAP.items():
+                        if day_key in val:
+                            current_day = day_name
+
         if current_day and current_pair > 0:
             for col_idx, (prog, grp) in group_cols.items():
                 if col_idx >= sheet.ncols:
                     continue
 
-                cell_text = clean_text(sheet.cell_value(row_idx, col_idx))
+                src_row, src_col = merged_origin.get(
+                    (row_idx, col_idx), (row_idx, col_idx))
+                cell_text = clean_text(sheet.cell_value(src_row, src_col))
 
                 # Пропускаем пустые ячейки и время
                 if not cell_text or re.match(r'^\d+\.\d+$', cell_text):
@@ -171,7 +205,7 @@ def convert_excel_to_json(input_path: str, output_path: str) -> None:
     logger.info(f"Начало конвертации файла: {input_path}")
 
     try:
-        wb = xlrd.open_workbook(input_path, formatting_info=False)
+        wb = xlrd.open_workbook(input_path, formatting_info=True)
     except Exception as e:
         logger.error(f"Ошибка открытия файла: {e}")
         return

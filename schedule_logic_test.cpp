@@ -99,7 +99,7 @@ TEST(TextFormattingTest, CutsUtf8WithoutBreakingMultiByteCharacters) {
   EXPECT_LE(cut.size(), text.size() - 2 + 3);  // С учётом многоточия "…".
   EXPECT_NE(cut.find("Занятие"), std::string::npos);
   EXPECT_EQ(cut.back(),
-            '\x85');  // Последний байт UTF-8 символа "…" (E2 80 A6).
+            '\xA6');  // Последний байт UTF-8 символа "…" (E2 80 A6).
 }
 
 TEST(ScreensTest, BuildsStartAndProgramsScreens) {
